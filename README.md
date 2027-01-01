@@ -15,7 +15,7 @@ The pages are written in `docs/` of the private Swath app repo. Its `scripts/pub
    npm run lint    # HTML and CSS linters, then scripts/check-site.mjs on _site/
    ```
 
-3. Run `scripts/publish-site.sh` in the Swath app repo. It pushes straight to `main` under the repo admin's bypass, and the same checks run on that push. A failed run means the live site did not change.
+3. Run `scripts/publish-site.sh` in the Swath app repo. It pushes straight to `main` under the repo admin's bypass, and the same checks run on that push. If the checks fail, nothing deploys; if only the last step fails, the live site does not yet match the push.
 4. The push to `main` deploys the site. The deploy job then checks that the live site serves the new files.
 
 Only committed web files are published: pages, CSS, images, MP4 and WebM video, XML, text and `CNAME`. To use a new kind of file, add its extension in `scripts/build-site.mjs`. The check fails if a page links to a file that isn't published.
