@@ -1,0 +1,113 @@
+# Lints every pull request. On main, deploys to GitHub Pages only after the checks pass, then
+# confirms the live site serves exactly what was deployed.
+#
+# * build makes _site/ without installing any npm package, and uploads it.
+# * check downloads that folder and lints it. The lint tools come from npm, so they run in their
+#   own job and can't change the files that deploy.
+# * deploy publishes the folder from build, then compares each live file (all but CNAME) with it.
+#
+# scripts/publish-site.sh in the private Swath app repo copies its docs/ folder here and pushes
+# straight to main. That push runs through here too, so a broken page is not deployed.
+#
+# Run it by hand (workflow_dispatch) on main to redeploy. On any other branch it only checks.
+# Pages must be set to deploy from GitHub Actions (build_type "workflow") for the deploy job to work.
+name: Site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch at a time. On main a newer push waits, and replaces any run still queued, so
+# deploys happen in push order and the newest commit is the one that ends up live. A newer push to
+# a pull request cancels the older run.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Uses the runner's own Node; build-site.mjs needs nothing from npm.
+      - run: node scripts/build-site.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: _site
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  check:
+    # The main ruleset requires this job by name. Renaming it blocks every merge until the
+    # ruleset is updated to match.
+    name: Lint and check
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: _site
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [build, check]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: _site
+      # deploy-pages succeeds once GitHub accepts the upload, not once the site serves it. Compare
+      # each live file byte for byte, so a red run means the live site is wrong. The query string
+      # skips the CDN's 10-minute cache.
+      - name: Confirm the live site serves this commit
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        working-directory: _site
+        run: |
+          base="${PAGE_URL%/}"
+          [ -n "$(find . -type f ! -name CNAME)" ] || { echo "::error::_site has no files to compare"; exit 1; }
+          find . -type f ! -name CNAME | sed 's|^\./||' | while IFS= read -r file; do
+            for attempt in $(seq 1 20); do
+              if curl -fsS --max-time 20 "${base}/${file}?cb=${GITHUB_RUN_ID}-${attempt}" | cmp -s - "$file"; then
+                echo "live $file matches"; continue 2
+              fi
+              sleep 15
+            done
+            echo "::error::${base}/${file} does not match this commit after 5 minutes"
+            exit 1
+          done
