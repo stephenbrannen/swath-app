@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swath Privacy Policy</title>
+<meta name="description" content="Swath does not collect your data. It has no account, no analytics and no tracking. Your videos, music and projects stay on your Mac.">
+<link rel="canonical" href="https://swathapp.org/privacy.html">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="images/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Swath">
+<meta property="og:title" content="Swath Privacy Policy">
+<meta property="og:description" content="Swath does not collect your data. It has no account, no analytics and no tracking. Your videos, music and projects stay on your Mac.">
+<meta property="og:url" content="https://swathapp.org/privacy.html">
+<meta property="og:image" content="https://swathapp.org/images/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Swath Privacy Policy">
+<meta name="twitter:description" content="Swath does not collect your data. It has no account, no analytics and no tracking. Your videos, music and projects stay on your Mac.">
+<meta name="twitter:image" content="https://swathapp.org/images/og-image.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html"><picture>
+    <source srcset="images/wordmark-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="images/wordmark-light.svg" width="95" height="24" alt="Swath">
+  </picture></a>
+  <div class="links">
+    <a href="support.html">Support</a>
+    <a href="privacy.html">Privacy</a>
+  </div>
+</nav>
+
+<main class="page">
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: December 31, 2026</p>
+
+  <p>Swath does not collect your data. It has no account, no analytics and no tracking. Your videos, music and projects stay on your Mac. The one feature that uses the internet is the optional Find Free Music browser, described below.</p>
+
+  <h2>What Swath reads</h2>
+  <ul>
+    <li><strong>Videos and music.</strong> Swath reads the video and music files you choose. It never uploads them.</li>
+    <li><strong>Captions.</strong> Swath creates captions with macOS speech recognition, and it requires on-device recognition. The audio of your video is processed on your Mac and is not sent to Apple or to me. If your language does not support on-device recognition, Swath shows an error and does not create captions. macOS asks your permission before Swath can use speech recognition.</li>
+  </ul>
+
+  <h2>What Swath stores</h2>
+  <ul>
+    <li><strong>Projects.</strong> A project is a single <code>.swath</code> file that you save where you choose. It holds your edits, your caption text, and the locations of your media. It stores each location as a file path and a file bookmark, which is a macOS reference that lets Swath find the file again. The project does not contain the video or music itself.</li>
+    <li><strong>Credits.</strong> When you add a track from Find Free Music, Swath saves its title, creator, licence, credit line and source page link in your project file, so you can paste the credit into your video description.</li>
+    <li><strong>Downloaded music.</strong> Tracks are saved in the Swath folder inside the app container on your Mac (<code>Application Support/Swath/Music</code>). They stay there until you delete them.</li>
+    <li><strong>Exported videos.</strong> Swath writes an export to the location you choose. While it works, it uses a temporary folder and deletes that folder when the export ends.</li>
+    <li><strong>Diagnostic messages.</strong> Swath writes messages to the macOS system log on your Mac. They are not sent anywhere.</li>
+  </ul>
+  <p>Swath stores nothing anywhere else. It keeps no account, no API key and no Keychain item.</p>
+
+  <h2>Deleting your data</h2>
+  <p>To remove everything Swath keeps on your Mac:</p>
+  <ol>
+    <li>Quit Swath and move the app to the Trash.</li>
+    <li>Delete the app container folder <code>~/Library/Containers/org.swathapp.swath</code>. It holds the downloaded music.</li>
+    <li>Delete your <code>.swath</code> project files. Swath never deletes your original videos or exported videos, so remove those yourself if you wish.</li>
+  </ol>
+
+  <h2>What it sends</h2>
+  <p>Swath sends nothing, except when you use the optional Find Free Music browser. It searches <a href="https://openverse.org">Openverse</a>, a free catalog of openly licensed media. Swath is not endorsed or certified by Openverse. This feature needs no account and no API key.</p>
+  <ul>
+    <li><strong>When you search,</strong> Swath sends your search text to api.openverse.org. It asks only for music under the licences CC0, Public Domain Mark and Creative Commons Attribution (CC BY). It does not send anything else and does not use cookies or a login.</li>
+    <li><strong>When you preview or add a track,</strong> Swath loads the audio file from the host that serves that track, such as jamendo.com. That host sees the request, including your IP address. Swath does not control which host Openverse lists.</li>
+  </ul>
+  <p>Openverse and the host of each track handle the data they receive under their own policies: the <a href="https://docs.openverse.org/terms_of_service.html">Openverse Terms of Service</a> and the privacy policy of the host. If you never open Find Free Music, Swath makes no network requests for this purpose.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If Swath changes how it handles data, I will update this page and the date above.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy? Email <a href="mailto:stephen@swathapp.org">stephen@swathapp.org</a>.</p>
+
+  <footer><p><a href="index.html">Swath</a> · <a href="support.html">Support</a> · © 2026 Stephen Brannen</p></footer>
+</main>
+</body>
+</html>
