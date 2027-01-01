@@ -1,0 +1,23 @@
+{
+  "name": "swathapp-site",
+  "private": true,
+  "description": "Static site for swathapp.org. The tooling here builds _site/, lints and checks it; the pages themselves have no build step.",
+  "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "lint": "npm run lint:html && npm run lint:css && npm run check",
+    "lint:html": "html-validate \"_site/**/*.html\"",
+    "lint:css": "stylelint \"_site/**/*.css\"",
+    "check": "node scripts/check-site.mjs"
+  },
+  "devDependencies": {
+    "html-validate": "11.30.0",
+    "stylelint": "18.3.0",
+    "stylelint-config-recommended": "19.1.0"
+  },
+  "engines": {
+    "node": "^24"
+  },
+  "site": {
+    "domain": "swathapp.org"
+  }
+}
